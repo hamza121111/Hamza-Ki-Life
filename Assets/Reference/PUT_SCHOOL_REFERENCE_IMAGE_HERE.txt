@@ -1,0 +1,2 @@
+Place the user's Dar-e-Arqam School, Chichawatni campus reference photo here.
+The project currently builds a procedural placeholder campus; this photo is not yet converted into a 3D model.
