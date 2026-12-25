@@ -1,0 +1,40 @@
+workflows:
+  hamza-ki-life-android:
+    name: Hamza Ki Life - Android APK
+    max_build_duration: 120
+    instance_type: mac_mini_m2
+    environment:
+      groups:
+        - unity_credentials
+      vars:
+        UNITY_VERSION: 2022.3.22f1
+        PACKAGE_NAME: com.hamzaki.life
+    scripts:
+      - name: Check Unity installation
+        script: |
+          echo "Unity build environment: $UNITY_VERSION"
+          echo "Make sure the selected Codemagic image has this Unity version installed."
+      - name: Activate Unity license
+        script: |
+          "$UNITY_HOME/Editor/Unity" \
+            -batchmode -nographics -quit \
+            -logFile - \
+            -serial "$UNITY_SERIAL" \
+            -username "$UNITY_USERNAME" \
+            -password "$UNITY_PASSWORD"
+      - name: Generate scene and build Android APK
+        script: |
+          "$UNITY_HOME/Editor/Unity" \
+            -batchmode -nographics \
+            -projectPath . \
+            -executeMethod HamzaBuild.BuildAndroid \
+            -logFile -
+    artifacts:
+      - Builds/Android/HamzaKiLife.apk
+      - Builds/Android/*.aab
+    publishing:
+      email:
+        recipients: []
+        notify:
+          success: true
+          failure: true
