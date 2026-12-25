@@ -5,6 +5,7 @@ workflows:
     instance_type: mac_mini_m2
 
     environment:
+      unity: 2022.3.22f1
       groups:
         - unity_credentials
       vars:
@@ -14,41 +15,43 @@ workflows:
     scripts:
       - name: Check Unity installation
         script: |
-          echo "Unity build environment: $UNITY_VERSION"
-          echo "Package name: $PACKAGE_NAME"
-          echo "Checking Unity installation..."
+          echo "Unity version: $UNITY_VERSION"
+          echo "Unity home: $UNITY_HOME"
 
           if [ -z "$UNITY_HOME" ]; then
-            echo "ERROR: UNITY_HOME is not configured."
+            echo "ERROR: Unity was not installed correctly."
             exit 1
           fi
 
-          if [ ! -f "$UNITY_HOME/Editor/Unity" ]; then
+          UNITY="$UNITY_HOME/Contents/MacOS/Unity"
+
+          if [ ! -f "$UNITY" ]; then
             echo "ERROR: Unity executable not found."
             exit 1
           fi
 
-          echo "Unity installation found."
+          echo "Unity installation verified."
 
       - name: Activate Unity license
         script: |
-          "$UNITY_HOME/Editor/Unity" \
+          "$UNITY_HOME/Contents/MacOS/Unity" \
             -batchmode -nographics -quit \
             -logFile - \
             -serial "$UNITY_SERIAL" \
             -username "$UNITY_USERNAME" \
             -password "$UNITY_PASSWORD"
 
-      - name: Generate scene and build Android APK
+      - name: Build Android APK
         script: |
           mkdir -p Builds/Android
 
-          "$UNITY_HOME/Editor/Unity" \
-            -batchmode -nographics \
+          "$UNITY_HOME/Contents/MacOS/Unity" \
+            -batchmode -nographics -quit \
             -projectPath . \
+            -buildTarget Android \
             -executeMethod HamzaBuild.BuildAndroid \
             -logFile -
 
     artifacts:
-      - Builds/Android/HamzaKiLife.apk
+      - Builds/Android/*.apk
       - Builds/Android/*.aab
